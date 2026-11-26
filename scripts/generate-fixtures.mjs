@@ -1633,6 +1633,40 @@ function level2NonBmpKeysFixture() {
   };
 }
 
+// The high half of U+1F600 alone: a lone surrogate, which has no UTF-8
+// encoding and which RFC 8785 §3.2.2.2 does not let into a JCS form.
+// JSON.stringify writes it as the escape \ud83d, so the signature below is over
+// the bytes a verifier that skips the check would build, and such a verifier
+// ACCEPTs instead of rejecting.
+const LONE_SURROGATE_KEY_EXAMPLE = { "\ud83d": "High Surrogate Of Grinning Face, Alone" };
+
+function level2LoneSurrogateKeyFixture() {
+  assertEqual(jcs(LONE_SURROGATE_KEY_EXAMPLE), '{"\\ud83d":"High Surrogate Of Grinning Face, Alone"}', "lone surrogate key escape");
+  const attestation = signedOrgAttestation({
+    verifiedAt: "2026-02-17T00:00:00Z",
+    expiresAt: "2027-02-17T00:00:00Z",
+    extra: { annotations: LONE_SURROGATE_KEY_EXAMPLE },
+  });
+  return {
+    $schema: "https://a2a-idf.opena2a.org/schemas/fixture-level-v1.json",
+    name: "levels/level-2-attestation-lone-surrogate-key",
+    description:
+      "Negative fixture: the valid organization attestation with one additional member, annotations, whose only property name is U+D83D alone, the high half of the surrogate pair of U+1F600 (written in the fixture as the JSON escape \\ud83d). A lone surrogate has no UTF-8 encoding, and RFC 8785 §3.2.2.2 does not let one into a JCS form, so the attestation has no signing input. A conforming verifier MUST reject at the shape stage with SHAPE_INVALID, whether the lone surrogate is in a string value or, as here, in a property name. The registry signature is over the bytes JSON.stringify writes for the attestation, with the escape in place, so a verifier that checks string values but not property names reports ACCEPT if it escapes the property name as JSON.stringify does, and fails with an encoding error if it writes the signing input as UTF-8. The well-formed half of the rule, a property name outside the Basic Multilingual Plane, is pinned by level-2-attestation-non-bmp-keys.",
+    spec: [
+      SPEC_IDF_LEVELS("§1 Organization Verification (attestation shape)"),
+      SPEC_RFC8785("§3.2.2.2 Serialization of Strings (lone surrogates)"),
+      SPEC_RFC8032("§7.1 Test 2 (registry issuer key)"),
+    ],
+    level: 2,
+    agentCard: agentCard("ORGANIZATION_VERIFIED", { attestations: [attestation] }),
+    evidence: {
+      issuerPublicKey: issuerPublicKeyJwk(),
+      validationTime: VALIDATION_TIME,
+    },
+    expected: { verifyResult: "REJECT", rejectCategory: "SHAPE_INVALID" },
+  };
+}
+
 function level2IssuerNotObjectFixture() {
   const attestation = signedOrgAttestation({
     verifiedAt: "2026-02-17T00:00:00Z",
@@ -1897,6 +1931,7 @@ const FILES = {
   "fixtures/levels/level-2-attestation-tampered.json": level2TamperedFixture(),
   "fixtures/levels/level-2-attestation-expired.json": level2ExpiredFixture(),
   "fixtures/levels/level-2-attestation-non-bmp-keys.json": level2NonBmpKeysFixture(),
+  "fixtures/levels/level-2-attestation-lone-surrogate-key.json": level2LoneSurrogateKeyFixture(),
   "fixtures/levels/level-2-attestation-not-yet-valid.json": level2NotYetValidFixture(),
   "fixtures/levels/level-2-subject-mismatch.json": level2SubjectMismatchFixture(),
   "fixtures/levels/level-2-multi-defect-subject-and-evidence.json": level2MultiDefectFixture(),

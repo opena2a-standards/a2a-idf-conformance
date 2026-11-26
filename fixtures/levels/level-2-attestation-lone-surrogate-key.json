@@ -1,0 +1,84 @@
+{
+  "$schema": "https://a2a-idf.opena2a.org/schemas/fixture-level-v1.json",
+  "name": "levels/level-2-attestation-lone-surrogate-key",
+  "description": "Negative fixture: the valid organization attestation with one additional member, annotations, whose only property name is U+D83D alone, the high half of the surrogate pair of U+1F600 (written in the fixture as the JSON escape \\ud83d). A lone surrogate has no UTF-8 encoding, and RFC 8785 §3.2.2.2 does not let one into a JCS form, so the attestation has no signing input. A conforming verifier MUST reject at the shape stage with SHAPE_INVALID, whether the lone surrogate is in a string value or, as here, in a property name. The registry signature is over the bytes JSON.stringify writes for the attestation, with the escape in place, so a verifier that checks string values but not property names reports ACCEPT if it escapes the property name as JSON.stringify does, and fails with an encoding error if it writes the signing input as UTF-8. The well-formed half of the rule, a property name outside the Basic Multilingual Plane, is pinned by level-2-attestation-non-bmp-keys.",
+  "spec": [
+    {
+      "id": "A2A-IDF",
+      "ref": "https://github.com/a2aproject/A2A/pull/1496",
+      "section": "§1 Organization Verification (attestation shape)"
+    },
+    {
+      "id": "RFC 8785",
+      "ref": "https://datatracker.ietf.org/doc/html/rfc8785",
+      "section": "§3.2.2.2 Serialization of Strings (lone surrogates)"
+    },
+    {
+      "id": "RFC 8032",
+      "ref": "https://datatracker.ietf.org/doc/html/rfc8032",
+      "section": "§7.1 Test 2 (registry issuer key)"
+    }
+  ],
+  "level": 2,
+  "agentCard": {
+    "name": "financial-advisor-agent",
+    "provider": {
+      "organization": "Example Corp",
+      "url": "https://example.com"
+    },
+    "capabilities": {
+      "extensions": [
+        {
+          "uri": "https://a2a-protocol.org/extensions/agent-identity",
+          "description": "Agent identity verification and trust signals",
+          "required": false,
+          "params": {
+            "version": "1.0.0",
+            "identityLevel": "ORGANIZATION_VERIFIED",
+            "agentId": "urn:a2a:agent:example.com:financial-advisor:v2",
+            "publicKey": {
+              "kty": "OKP",
+              "crv": "Ed25519",
+              "x": "11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo",
+              "kid": "agent-a1b2c3d4"
+            },
+            "attestations": [
+              {
+                "type": "organization",
+                "issuer": {
+                  "name": "A2A Trust Registry",
+                  "kid": "registry-x1y2z3",
+                  "url": "https://trust.a2a-registry.org"
+                },
+                "subject": {
+                  "organization": "Example Corp",
+                  "agentId": "urn:a2a:agent:example.com:financial-advisor:v2",
+                  "kid": "agent-a1b2c3d4"
+                },
+                "verifiedAt": "2026-02-17T00:00:00Z",
+                "expiresAt": "2027-02-17T00:00:00Z",
+                "annotations": {
+                  "\ud83d": "High Surrogate Of Grinning Face, Alone"
+                },
+                "signature": "Q25vu83BX9fOP1aM8gVG6fDUgTkqhEgyQgSoapGQvzrPcbfh7vQ-L8y4oXYixoLH0W7XADn4Q1aQw88cxbH4Bg"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "evidence": {
+    "issuerPublicKey": {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "x": "PUAXw-hDiVqStwqnTRt-vJyYLM8uxJaMwM1V8Sr0Zgw",
+      "kid": "registry-x1y2z3"
+    },
+    "validationTime": "2026-07-03T00:00:00Z"
+  },
+  "expected": {
+    "verifyResult": "REJECT",
+    "rejectCategory": "SHAPE_INVALID"
+  }
+}
