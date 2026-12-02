@@ -1244,8 +1244,8 @@ function main() {
     } catch (err) {
       errorCount++;
       report(`ERROR ${abs}`);
-      // A failed system call (ENOENT, ENOTDIR, EACCES, ELOOP), an entry the walk
-      // does not read and a fixture that is not JSON text are problems with the
+      // A failed system call (ENOENT, ENOTDIR, EACCES), an entry the walk does
+      // not read and a fixture that is not JSON text are problems with the
       // input, so their message is printed alone: a system call's message names
       // the path, and fixtureListing() and parseFixture() word the other two. A
       // stack trace is kept for a verifier fault. Either is one report line, its
