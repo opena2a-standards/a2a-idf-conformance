@@ -35,6 +35,7 @@ behavior outside the suite's scope — the fixtures pin what the record must
 | [`level-2-attestation-tampered.json`](./level-2-attestation-tampered.json) | 2 | REJECT[SIGNATURE_INVALID] | subject.organization altered after signing. |
 | [`level-2-attestation-expired.json`](./level-2-attestation-expired.json) | 2 | REJECT[EXPIRED] | Valid signature, but expiresAt precedes the pinned validationTime. |
 | [`level-2-attestation-non-bmp-keys.json`](./level-2-attestation-non-bmp-keys.json) | 2 ORGANIZATION_VERIFIED | ACCEPT | The attestation carries an extra member whose property names are the RFC 8785 §3.2.3 sorting example (U+1F600 and U+FB33 among them). The signing input orders them by UTF-16 code units. A verifier that sorts by code point rejects it with SIGNATURE_INVALID. |
+| [`level-2-attestation-lone-surrogate-key.json`](./level-2-attestation-lone-surrogate-key.json) | 2 | REJECT[SHAPE_INVALID] | The attestation carries an extra member whose property name is U+D83D alone (`\ud83d`), a lone surrogate, which no JCS form can hold. The registry signature is over the escaped bytes, so a verifier that checks string values but not property names accepts it. |
 | [`level-2-attestation-not-yet-valid.json`](./level-2-attestation-not-yet-valid.json) | 2 | REJECT[NOT_YET_VALID] | Valid signature, but verifiedAt follows the pinned validationTime. |
 | [`level-2-subject-mismatch.json`](./level-2-subject-mismatch.json) | 2 | REJECT[SUBJECT_MISMATCH] | Validly signed attestation issued to a different agentId of the same organization. |
 | [`level-2-multi-defect-subject-and-evidence.json`](./level-2-multi-defect-subject-and-evidence.json) | 2 | REJECT[SUBJECT_MISMATCH] | Two defects: attestation subject.kid differs from the declared kid and `evidence.validationTime` is missing. Pins that the subject binding check runs before the evidence shape check. |
@@ -236,8 +237,10 @@ pins that case, so the two fixtures fail for different defects.
 A lone surrogate (an unpaired `\uD800`-`\uDFFF` escape) has no UTF-8
 encoding, and RFC 8785 §3.2.2.2 requires a JCS implementation to stop on one.
 Both reference verifiers reject an organization attestation that holds one, in
-a string or in a property name, with `SHAPE_INVALID` (Level 2 step 7). No
-fixture pins this: JSON parsers differ on whether they load such a string at
-all (RFC 8259 §8.2), so a fixture would fail some implementations before
-their verifier ran. `scripts/parity/test_verifier_agreement.py` covers it for
-the two reference verifiers.
+a string or in a property name, with `SHAPE_INVALID` (Level 2 step 7).
+[`level-2-attestation-lone-surrogate-key.json`](./level-2-attestation-lone-surrogate-key.json)
+pins the property-name case. JSON parsers differ on whether they load such a
+string at all (RFC 8259 §8.2), so that fixture fails an implementation whose
+parser refuses it before its verifier runs. No fixture pins a lone surrogate
+in a string value or an array; `scripts/parity/test_verifier_agreement.py`
+covers those, and the property-name case, for the two reference verifiers.

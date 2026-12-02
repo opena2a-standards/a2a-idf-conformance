@@ -14,7 +14,7 @@ They need Node, git, `bash`, and `python3` with the `cryptography` package and t
 ## Python tests (`scripts/parity/`)
 
 - [`test_parity.py`](../scripts/parity/test_parity.py): the parity gate. It covers output parsing, the `--verifier` option, the `--json` report file (and the notice for a repeated `--json`), the pinned-outcome check, and the usage error for an abbreviated option.
-- [`test_verifier_agreement.py`](../scripts/parity/test_verifier_agreement.py): both reference verifiers on inputs no fixture pins. These are further spellings of each provider-domain rule, lone surrogates, members nested deeper than `json.loads` reads, and an integer of more digits than Python's `int()` converts.
+- [`test_verifier_agreement.py`](../scripts/parity/test_verifier_agreement.py): both reference verifiers on inputs no fixture pins. These are further spellings of each provider-domain rule, lone surrogates in a string or an array, members nested deeper than `json.loads` reads, and an integer of more digits than Python's `int()` converts.
 - [`test_doc_links.py`](../scripts/parity/test_doc_links.py): the `.sigstore/<org>/` check of `check-doc-links.mjs`.
 - [`test_captures.py`](../scripts/parity/test_captures.py): the captured parity gate run.
   - The top-level `README.md` labels its excerpt with a link to `docs/captures/parity.txt`.
