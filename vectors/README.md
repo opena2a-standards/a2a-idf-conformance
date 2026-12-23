@@ -31,12 +31,22 @@ The Ed25519 keypair from RFC 8032 §7.1 Test 2. Three roles:
   sign the derived delegation-chain links and the bilateral receipts in
   [`fixtures/composition/aim-did-rfc9421/`](../fixtures/composition/aim-did-rfc9421/)
 
-Both keypairs are published in RFC 8032 itself and are for cross-implementation
-verification only. They MUST NOT be used to sign anything in any production
-deployment.
+Both keypairs are public test keys, not secrets: RFC 8032 §7.1 prints the
+private seed of each beside its public key, so anyone can read them. They are
+for cross-implementation verification only and MUST NOT be used to sign
+anything in any production deployment.
 
-A static secret scanner may report the `private` members of these files as
-hardcoded keys. Such a finding is expected: the values are the published
-RFC 8032 §7.1 test keys, and the generator re-derives every form of them from
-the two seeds on each run. The repository's `.hmaignore` leaves that one check
-(`AST-CRED-003`) out of a hackmyagent scan for these two files only.
+### Secret scanners
+
+A static secret scanner reports the `private` members of these two files as
+hardcoded keys: `hackmyagent secure --ci` flags `private.pemPkcs8`, the
+`-----BEGIN PRIVATE KEY-----` block, as a critical secret (`AST-CRED-003`,
+"Hardcoded Secret Detected"). The finding is expected and is not a leak. The
+values are the public RFC 8032 test keys, and the generator re-derives every
+form of them, the PEM form included, from the two seeds on each run.
+
+The repository's [`.hmaignore`](../.hmaignore) leaves that one check out of a
+hackmyagent scan for `vectors/rfc8032-7-1.json` and
+`vectors/rfc8032-7-1-test2.json` only. Every other check still runs on the two
+files, and the scan lists the two ignored findings as out of scope instead of
+dropping them silently.
