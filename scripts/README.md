@@ -16,6 +16,7 @@ Reference tooling for producing and consuming A2A-IDF conformance fixtures. The 
 - [`parity/parity.py`](./parity/parity.py): the cross-implementation parity gate. It runs both verifiers, plus any implementation added with `--verifier NAME=COMMAND`, over the fixture set. It fails on any disagreement in gate status, verdict or reject category, and on any observed outcome that differs from the fixture's pinned outcome.
 - [`conformance_profile.py`](./conformance_profile.py): writes `conformance.json`, the machine-readable profile derived from the fixtures, or checks it with `--check`.
 - [`check-doc-links.mjs`](./check-doc-links.mjs): checks that the relative links and command script paths of the tracked Markdown files resolve.
+- [`check-erc8004-status.mjs`](./check-erc8004-status.mjs): reads the `status:` field of ERC-8004 from the `ethereum/ERCs` repository and compares it with the value recorded in `.github/erc-8004-upstream.json`. It exits 0 when they are equal, 10 when the status changed, and 1 when it could not read the status.
 - [`test/`](./test/) and the `test_*.py` files in [`parity/`](./parity/): regression tests for the tooling above.
 
 [`docs/captures/parity.txt`](../docs/captures/parity.txt) holds what the parity gate prints for the committed fixture set. It is the full output behind the trimmed excerpt in the top-level `README.md`. [`docs/captures/parity.json`](../docs/captures/parity.json) holds the `--json` report of the same run. Refresh both from the repository root:
