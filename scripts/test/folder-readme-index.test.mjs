@@ -16,10 +16,11 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { assertReadmeNames, assertReports } from "./folder-readme-names.mjs";
 
 const THIS_FILE = fileURLToPath(import.meta.url);
 const REPO = resolve(dirname(THIS_FILE), "..", "..");
@@ -27,43 +28,6 @@ const REPO = resolve(dirname(THIS_FILE), "..", "..");
 // What each README has to name, as filters on the entries of its folder.
 const isSchema = (entry) => entry.isFile() && entry.name.endsWith(".json");
 const isFamily = (entry) => entry.isDirectory();
-
-// Whether `text`, the README of a folder called `folder`, names `entry`. A file
-// is named by its file name; a directory by its name with a "/" after it, since
-// "levels" and "composition" are also plain words, or by the path of its own
-// README.md. Either may start with "./" or with the name of the folder. A
-// longer name or path that contains the entry does not name it: not a URL that
-// ends in the same file name, nor a file inside the directory. Nor does a
-// mention in a fenced block.
-function names(text, folder, entry) {
-  const escape = (string) => string.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const prose = text.replace(/^(`{3,}|~{3,})[^\n]*\n[\s\S]*?^\1[^\n]*$/gm, "");
-  const name = escape(entry.name) + (entry.isDirectory() ? "/(?:README\\.md)?" : "");
-  return new RegExp(`(?<![\\w./-])(?:\\./|${escape(folder)}/)?${name}(?![\\w/-]|\\.\\w)`).test(prose);
-}
-
-// Checks the entries directly under `dir` that `wanted` selects. Throws
-// when there is none, or when the README.md of `dir` leaves one out; the
-// message then gives each missing name and the README it is missing from.
-function assertReadmeNames(dir, wanted) {
-  const folder = basename(dir);
-  const text = readFileSync(join(dir, "README.md"), "utf8");
-  const entries = readdirSync(dir, { withFileTypes: true }).filter(wanted);
-  assert.ok(entries.length > 0, `${folder}/ holds no entry for its README.md to name`);
-  const missing = entries
-    .filter((entry) => !names(text, folder, entry))
-    .map((entry) => (entry.isDirectory() ? `${entry.name}/` : entry.name))
-    .sort();
-  assert.ok(
-    missing.length === 0,
-    `${folder}/README.md does not name: ${missing.join(", ")}. Add an entry for each.`,
-  );
-}
-
-// Asserts that assertReadmeNames fails on `dir` with exactly this message.
-function assertReports(dir, wanted, message) {
-  assert.throws(() => assertReadmeNames(dir, wanted), { name: "AssertionError", message });
-}
 
 test("schemas/README.md names every *.json file directly under schemas/", () => {
   assertReadmeNames(join(REPO, "schemas"), isSchema);
