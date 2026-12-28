@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://a2a-idf.opena2a.org/schemas/chain-snapshot-v1.json",
+  "title": "A2A-IDF chain-state snapshot",
+  "description": "One read of chain state, committed so that a fixture can depend on it without a request to a node: the chain, one fixed block number, the JSON-RPC request made, the response body as received, and a digest of that body. Prose reference: docs/chain-state-snapshots.md. Like the fixture schemas, this one uses only the keywords type, const, enum, required, properties, allOf and if/then; the rules those keywords cannot state (a block number that is not negative, the form of the chain identifier, the block number among the request's params, the digest equal to the SHA-256 of the body) are in the prose reference and are checked by scripts/parity/test_chain_snapshot.py.",
+  "type": "object",
+  "required": ["$schema", "name", "description", "chain", "blockNumber", "request", "response"],
+  "properties": {
+    "$schema": { "const": "https://a2a-idf.opena2a.org/schemas/chain-snapshot-v1.json" },
+    "name": { "type": "string" },
+    "description": { "type": "string" },
+    "chain": {
+      "type": "string",
+      "description": "CAIP-2 identifier of the chain the state was read from, for example eip155:1."
+    },
+    "blockNumber": {
+      "type": "integer",
+      "description": "The one block the state was read at, as a decimal integer. Never a tag such as latest."
+    },
+    "request": {
+      "type": "object",
+      "description": "The JSON-RPC 2.0 request object as sent. The block number, written as a JSON-RPC quantity, is among the values of params.",
+      "required": ["jsonrpc", "method", "params"],
+      "properties": {
+        "jsonrpc": { "const": "2.0" },
+        "id": {},
+        "method": { "type": "string" },
+        "params": { "type": "array" }
+      }
+    },
+    "response": {
+      "type": "object",
+      "required": ["body", "digest"],
+      "properties": {
+        "body": {
+          "type": "string",
+          "description": "The response body exactly as received, as one string: no reformatting, no key reordering."
+        },
+        "digest": {
+          "type": "object",
+          "required": ["alg", "value"],
+          "properties": {
+            "alg": { "const": "sha-256" },
+            "value": {
+              "type": "string",
+              "description": "SHA-256 over the UTF-8 bytes of body, as 64 lowercase hexadecimal digits."
+            }
+          }
+        }
+      }
+    }
+  }
+}

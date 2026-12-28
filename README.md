@@ -58,7 +58,7 @@ fixtures/
   levels/          Verification-level fixtures (Level 0 self-asserted, Level 1 domain-verified, Level 2 organization-verified)
   composition/     Multi-layer composition fixtures (A2A-IDF wrap of #1829 wire signatures, with DID Document or compact-form key resolution)
 vectors/           Pinned test vectors (Ed25519 keypairs per RFC 8032 §7.1)
-schemas/           JSON Schemas for the composition and level fixture families
+schemas/           JSON Schemas for the composition and level fixture families, and for chain-state snapshots
 scripts/           Reference verifiers, parity gate, deterministic fixture generator, profile generator
 src/               The `a2a-idf-conformance` console script, which runs the parity gate from an installed copy of the suite
 pyproject.toml     Package definition; the wheel carries the fixtures, schemas, vectors, MANIFEST.sha256, both verifiers and the gate
@@ -104,6 +104,7 @@ The keypairs in [`vectors/`](./vectors/) are the RFC 8032 §7.1 Test 1 and Test 
 ## Documentation
 
 - [Coverage](./docs/coverage.md): what each fixture family pins, the adjacent conformance suites, and where the contributed snapshots come from
+- [Chain-state snapshots](./docs/chain-state-snapshots.md): the shape of a committed read of chain state (chain, one fixed block number, request, response body and its digest) for fixture families that depend on state read from outside, and the revision of ERC-8004 such a snapshot is pinned to. No fixture uses one yet
 - [Reference verifiers and suite tooling](./scripts/README.md): install, the published entry point, output format, and the contract for testing another implementation
 - [Verification-level fixtures](./fixtures/levels/README.md): fixture shape, check order and provider domain
 - [Composition fixtures](./fixtures/composition/README.md) and the [composition fixture schema](./fixtures/composition/SCHEMA.md)

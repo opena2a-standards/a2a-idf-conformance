@@ -1,0 +1,24 @@
+{
+  "$schema": "https://a2a-idf.opena2a.org/schemas/chain-snapshot-v1.json",
+  "name": "example-valid",
+  "description": "Example for scripts/parity/test_chain_snapshot.py: a snapshot that fits the shape. Written by hand. Its response body was not read from any chain node, and it backs no fixture.",
+  "chain": "eip155:31337",
+  "blockNumber": 12,
+  "request": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "method": "eth_getStorageAt",
+    "params": [
+      "0x00000000000000000000000000000000000000aa",
+      "0x0",
+      "0xc"
+    ]
+  },
+  "response": {
+    "body": "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":\"0x000000000000000000000000000000000000000000000000000000000000002a\"}",
+    "digest": {
+      "alg": "sha-256",
+      "value": "b5b1d7f0e5055fbbe104b4f44c8290996c1560ba5ce7dd583728cb933ed1ff0a"
+    }
+  }
+}
