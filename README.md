@@ -61,6 +61,7 @@ vectors/           Pinned test vectors (Ed25519 keypairs per RFC 8032 §7.1)
 schemas/           JSON Schemas for the composition and level fixture families, and for chain-state snapshots
 scripts/           Reference verifiers, parity gate, deterministic fixture generator, profile generator
 src/               The `a2a-idf-conformance` console script, which runs the parity gate from an installed copy of the suite
+docs/              Pages on coverage, install, the verifiers, testing another implementation, chain-state snapshots, contributing, contributor tools and the tooling tests; captures/ holds the captured parity gate output this README links to
 pyproject.toml     Package definition; the wheel carries the fixtures, schemas, vectors, MANIFEST.sha256, both verifiers and the gate
 hatch_build.py     Build hook; the package's description is this README with each relative link rewritten to its URL on GitHub
 MANIFEST.sha256    SHA-256 byte-pin over every fixture and vector (generator-emitted, CI-verified)
